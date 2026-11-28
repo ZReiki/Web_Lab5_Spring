@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Студенти')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('students')}"></nav>
+
+<main class="container my-4 flex-grow-1">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <h1 class="h3 page-title mb-1">Студенти</h1>
+    <p class="text-muted">Кожен студент належить до однієї академічної групи.</p>
+
+    <!-- Пошук за ID та фільтр за групою -->
+    <div class="card shadow-sm p-3 mb-4">
+        <div class="row g-3">
+            <form method="get" th:action="@{/students}" class="col-lg-6 row g-2 align-items-end">
+                <div class="col-sm-6">
+                    <label for="findId" class="form-label">Пошук за ID</label>
+                    <input type="number" id="findId" name="findId" min="1" class="form-control" required th:value="${findId}">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-brand">Знайти</button>
+                </div>
+            </form>
+            <form method="get" th:action="@{/students}" class="col-lg-6 row g-2 align-items-end">
+                <div class="col-sm-6">
+                    <label for="filterGroup" class="form-label">Фільтр за групою</label>
+                    <select id="filterGroup" name="groupId" class="form-select">
+                        <option value="">усі групи</option>
+                        <option th:each="g : ${groups}" th:value="${g.groupId}" th:text="${g.name}"
+                                th:selected="${g.groupId == filterGroupId}"></option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-brand">Показати</button>
+                    <a th:href="@{/students}" class="btn btn-outline-secondary">Скинути</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Додавання/редагування запису -->
+    <div class="card shadow-sm p-4 mb-4" th:classappend="${studentForm.studentId != null} ? 'form-card-edit'">
+        <h2 class="h5 mb-3"
+            th:text="${studentForm.studentId == null} ? 'Новий студент' : 'Редагування студента (ID ' + ${studentForm.studentId} + ')'"></h2>
+        <p th:if="${#lists.isEmpty(groups)}" class="text-muted small">Спочатку створіть хоча б одну групу в розділі «Групи».</p>
+        <form th:action="@{/students/save}" th:object="${studentForm}" method="post" novalidate
+              th:data-confirm="${studentForm.studentId == null} ? 'Додати нового студента?' : 'Зберегти зміни даних студента?'">
+            <input type="hidden" th:field="*{studentId}">
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="lastName" class="form-label">Прізвище *</label>
+                    <input type="text" class="form-control" th:field="*{lastName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="firstName" class="form-label">Ім'я *</label>
+                    <input type="text" class="form-control" th:field="*{firstName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="middleName" class="form-label">По батькові</label>
+                    <input type="text" class="form-control" th:field="*{middleName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{middleName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="email" class="form-label">Email *</label>
+                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid"
+                           placeholder="name@stud.nuos.edu.ua">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label for="studentCardNo" class="form-label">Студентський квиток</label>
+                    <input type="text" class="form-control" th:field="*{studentCardNo}" th:errorclass="is-invalid"
+                           placeholder="КВ12345678">
+                    <div class="invalid-feedback" th:errors="*{studentCardNo}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label for="groupId" class="form-label">Група *</label>
+                    <!-- група передається як groupId, а сервіс підставляє об'єкт AcademicGroup -->
+                    <select id="groupId" name="groupId" class="form-select"
+                            th:classappend="${#fields.hasErrors('group')} ? 'is-invalid'">
+                        <option value="">— оберіть групу —</option>
+                        <option th:each="g : ${groups}" th:value="${g.groupId}" th:text="${g.name}"
+                                th:selected="${g.groupId == selectedGroupId}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{group}"></div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input type="checkbox" class="form-check-input" th:field="*{headman}">
+                        <label th:for="${#ids.prev('headman')}" class="form-check-label">Староста</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-brand" th:text="${studentForm.studentId == null} ? 'Додати' : 'Зберегти зміни'">Додати</button>
+                <a th:if="${studentForm.studentId != null}" th:href="@{/students}" class="btn btn-outline-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Таблиця записів -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr><th>ID</th><th>ПІБ</th><th>Група</th><th>Email</th><th>Квиток</th><th>Статус</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${students}">
+                    <td th:text="${s.studentId}"></td>
+                    <td class="fw-semibold" th:text="${s.fullName}"></td>
+                    <td th:text="${s.group.name}"></td>
+                    <td th:text="${s.email}"></td>
+                    <td th:text="${s.studentCardNo} ?: '—'"></td>
+                    <td>
+                        <span th:if="${s.headman}" class="badge badge-open">староста</span>
+                        <span th:unless="${s.headman}" class="badge bg-secondary">студент</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/students/edit/{id}(id=${s.studentId})}" class="btn btn-outline-secondary btn-sm">Редагувати</a>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                th:data-delete-action="@{/students/delete/{id}(id=${s.studentId})}"
+                                th:data-delete-text="'студента ' + ${s.fullName}">Видалити</button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(students)}"><td colspan="7" class="text-muted">Студентів не знайдено</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

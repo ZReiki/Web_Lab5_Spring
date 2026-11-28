@@ -1,0 +1,13 @@
+# Прибрати з назви файлу .example і вказати свій пароль
+spring.application.name=Web_Lab5_Spring
+
+# та сама БД, що й у лабораторній №4 (скрипти в папці sql)
+spring.datasource.url=jdbc:mysql://localhost:3306/thesis_flow_lab4?serverTimezone=UTC&characterEncoding=UTF-8&sslMode=DISABLED&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=YOUR_PASSWORD_HERE
+
+# схему створює schema.sql, тому Hibernate її не змінює
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.show-sql=true
+# усі потрібні зв'язки завантажуються в репозиторіях через join fetch
+spring.jpa.open-in-view=false

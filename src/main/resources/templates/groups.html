@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Групи')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('groups')}"></nav>
+
+<main class="container my-4 flex-grow-1">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <h1 class="h3 page-title mb-1">Академічні групи</h1>
+    <p class="text-muted">Кожній групі призначається куратор із таблиці викладачів.</p>
+
+    <!-- Пошук запису за ID -->
+    <div class="card shadow-sm p-3 mb-4">
+        <form method="get" th:action="@{/groups}" class="row g-2 align-items-end">
+            <div class="col-sm-4 col-md-3">
+                <label for="findId" class="form-label">Пошук за ID</label>
+                <input type="number" id="findId" name="findId" min="1" class="form-control" required th:value="${findId}">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-brand">Знайти</button>
+                <a th:href="@{/groups}" class="btn btn-outline-secondary">Показати всі</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Додавання/редагування запису -->
+    <div class="card shadow-sm p-4 mb-4" th:classappend="${groupForm.groupId != null} ? 'form-card-edit'">
+        <h2 class="h5 mb-3"
+            th:text="${groupForm.groupId == null} ? 'Нова група' : 'Редагування групи (ID ' + ${groupForm.groupId} + ')'"></h2>
+        <form th:action="@{/groups/save}" th:object="${groupForm}" method="post" novalidate
+              th:data-confirm="${groupForm.groupId == null} ? 'Додати нову групу?' : 'Зберегти зміни даних групи?'">
+            <input type="hidden" th:field="*{groupId}">
+
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label for="name" class="form-label">Шифр *</label>
+                    <input type="text" class="form-control" th:field="*{name}" th:errorclass="is-invalid" placeholder="4141">
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="col-md-2">
+                    <label for="admissionYear" class="form-label">Рік вступу *</label>
+                    <input type="number" class="form-control" th:field="*{admissionYear}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{admissionYear}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="specialtyCode" class="form-label">Спеціальність</label>
+                    <input type="text" class="form-control" th:field="*{specialtyCode}" th:errorclass="is-invalid"
+                           placeholder="122 Комп'ютерні науки">
+                    <div class="invalid-feedback" th:errors="*{specialtyCode}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="curatorId" class="form-label">Куратор *</label>
+                    <!-- куратор передається як curatorId, а сервіс підставляє об'єкт Teacher -->
+                    <select id="curatorId" name="curatorId" class="form-select"
+                            th:classappend="${#fields.hasErrors('curator')} ? 'is-invalid'">
+                        <option value="">— оберіть викладача —</option>
+                        <option th:each="t : ${teachers}" th:value="${t.teacherId}" th:text="${t.fullName}"
+                                th:selected="${t.teacherId == selectedCuratorId}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{curator}"></div>
+                </div>
+                <div class="col-12">
+                    <label for="departmentName" class="form-label">Кафедра</label>
+                    <input type="text" class="form-control" th:field="*{departmentName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{departmentName}"></div>
+                </div>
+            </div>
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-brand" th:text="${groupForm.groupId == null} ? 'Додати' : 'Зберегти зміни'">Додати</button>
+                <a th:if="${groupForm.groupId != null}" th:href="@{/groups}" class="btn btn-outline-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Таблиця записів -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr><th>ID</th><th>Група</th><th>Рік вступу</th><th>Спеціальність</th><th>Кафедра</th><th>Куратор</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="g : ${groups}">
+                    <td th:text="${g.groupId}"></td>
+                    <td class="fw-semibold" th:text="${g.name}"></td>
+                    <td th:text="${g.admissionYear}"></td>
+                    <td th:text="${g.specialtyCode} ?: '—'"></td>
+                    <td class="small" th:text="${g.departmentName} ?: '—'"></td>
+                    <td th:text="${g.curator.lastName + ' ' + g.curator.firstName}"></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/students(groupId=${g.groupId})}" class="btn btn-brand btn-sm">Студенти</a>
+                        <a th:href="@{/groups/edit/{id}(id=${g.groupId})}" class="btn btn-outline-secondary btn-sm">Редагувати</a>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                th:data-delete-action="@{/groups/delete/{id}(id=${g.groupId})}"
+                                th:data-delete-text="'групу ' + ${g.name}"
+                                data-delete-note="Групу, у якій є студенти, видалити не можна.">Видалити</button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(groups)}"><td colspan="7" class="text-muted">Груп не знайдено</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

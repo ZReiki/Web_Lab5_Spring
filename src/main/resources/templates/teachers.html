@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Викладачі')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('teachers')}"></nav>
+
+<main class="container my-4 flex-grow-1">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <h1 class="h3 page-title mb-1">Викладачі</h1>
+    <p class="text-muted">Викладач стає куратором, коли його призначають у розділі «Групи».</p>
+
+    <!-- Пошук запису за ID -->
+    <div class="card shadow-sm p-3 mb-4">
+        <form method="get" th:action="@{/teachers}" class="row g-2 align-items-end">
+            <div class="col-sm-4 col-md-3">
+                <label for="findId" class="form-label">Пошук за ID</label>
+                <input type="number" id="findId" name="findId" min="1" class="form-control" required th:value="${findId}">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-brand">Знайти</button>
+                <a th:href="@{/teachers}" class="btn btn-outline-secondary">Показати всіх</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Додавання/редагування запису -->
+    <div class="card shadow-sm p-4 mb-4" th:classappend="${teacherForm.teacherId != null} ? 'form-card-edit'">
+        <h2 class="h5 mb-3"
+            th:text="${teacherForm.teacherId == null} ? 'Новий викладач' : 'Редагування викладача (ID ' + ${teacherForm.teacherId} + ')'"></h2>
+        <form th:action="@{/teachers/save}" th:object="${teacherForm}" method="post" novalidate
+              th:data-confirm="${teacherForm.teacherId == null} ? 'Додати нового викладача?' : 'Зберегти зміни даних викладача?'">
+            <input type="hidden" th:field="*{teacherId}">
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="lastName" class="form-label">Прізвище *</label>
+                    <input type="text" class="form-control" th:field="*{lastName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="firstName" class="form-label">Ім'я *</label>
+                    <input type="text" class="form-control" th:field="*{firstName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="middleName" class="form-label">По батькові</label>
+                    <input type="text" class="form-control" th:field="*{middleName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{middleName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="email" class="form-label">Email *</label>
+                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid"
+                           placeholder="name@nuos.edu.ua">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="academicTitle" class="form-label">Посада / звання</label>
+                    <input type="text" class="form-control" th:field="*{academicTitle}" th:errorclass="is-invalid"
+                           placeholder="доцент">
+                    <div class="invalid-feedback" th:errors="*{academicTitle}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="degree" class="form-label">Науковий ступінь</label>
+                    <input type="text" class="form-control" th:field="*{degree}" th:errorclass="is-invalid"
+                           placeholder="к.т.н.">
+                    <div class="invalid-feedback" th:errors="*{degree}"></div>
+                </div>
+            </div>
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-brand" th:text="${teacherForm.teacherId == null} ? 'Додати' : 'Зберегти зміни'">Додати</button>
+                <a th:if="${teacherForm.teacherId != null}" th:href="@{/teachers}" class="btn btn-outline-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Таблиця записів -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr><th>ID</th><th>ПІБ</th><th>Email</th><th>Посада</th><th>Ступінь</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${teachers}">
+                    <td th:text="${t.teacherId}"></td>
+                    <td class="fw-semibold" th:text="${t.fullName}"></td>
+                    <td th:text="${t.email}"></td>
+                    <td th:text="${t.academicTitle} ?: '—'"></td>
+                    <td th:text="${t.degree} ?: '—'"></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/teachers/edit/{id}(id=${t.teacherId})}" class="btn btn-outline-secondary btn-sm">Редагувати</a>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                th:data-delete-action="@{/teachers/delete/{id}(id=${t.teacherId})}"
+                                th:data-delete-text="'викладача ' + ${t.fullName}"
+                                data-delete-note="Викладача, який курує групу, видалити не можна.">Видалити</button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(teachers)}"><td colspan="6" class="text-muted">Викладачів не знайдено</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

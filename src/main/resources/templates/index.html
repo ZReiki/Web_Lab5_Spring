@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Головна')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+
+<main class="container my-4 flex-grow-1">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <h1 class="h3 page-title mb-1">Вебсистема розподілу тем: довідники</h1>
+    <p class="text-muted mb-4">
+        Лабораторна робота №5. Spring Boot застосунок з CRUD-операціями над таблицями викладачів,
+        академічних груп і студентів та виконанням запитів до бази даних <code>thesis_flow_lab4</code>.
+    </p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <a class="card shadow-sm p-4 h-100 stat-card" th:href="@{/teachers}">
+                <div class="text-muted small mb-1">Таблиця teachers</div>
+                <div class="stat-number" th:text="${teachersCount}">0</div>
+                <div class="fw-semibold mt-2">Викладачі</div>
+                <div class="text-muted small">Куратори академічних груп</div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="card shadow-sm p-4 h-100 stat-card" th:href="@{/groups}">
+                <div class="text-muted small mb-1">Таблиця academic_groups</div>
+                <div class="stat-number" th:text="${groupsCount}">0</div>
+                <div class="fw-semibold mt-2">Групи</div>
+                <div class="text-muted small">Кожна група має куратора-викладача</div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="card shadow-sm p-4 h-100 stat-card" th:href="@{/students}">
+                <div class="text-muted small mb-1">Таблиця students</div>
+                <div class="stat-number" th:text="${studentsCount}">0</div>
+                <div class="fw-semibold mt-2">Студенти</div>
+                <div class="text-muted small">Кожен студент належить до групи</div>
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm p-4">
+        <h2 class="h5 mb-2">Зв'язки між таблицями</h2>
+        <p class="mb-2">
+            <span class="badge badge-open">Teacher</span> @OneToMany ↔ @ManyToOne
+            <span class="badge badge-open">AcademicGroup</span> @OneToMany ↔ @ManyToOne
+            <span class="badge badge-open">Student</span>
+        </p>
+        <p class="text-muted small mb-3">
+            Викладача, який курує групу, і групу, у якій є студенти, видалити не можна:
+            це перевіряє шар сервісів, а в БД діє обмеження ON DELETE RESTRICT.
+        </p>
+        <a th:href="@{/queries}" class="btn btn-brand align-self-start">Перейти до запитів</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

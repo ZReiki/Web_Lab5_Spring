@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Запити')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('queries')}"></nav>
+
+<main class="container my-4 flex-grow-1">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <h1 class="h3 page-title mb-1">Запити до бази даних</h1>
+    <p class="text-muted">Оберіть запит, вкажіть параметри та натисніть «Виконати». Результат і текст JPQL-запиту з'являться нижче.</p>
+
+    <!-- Вибір запиту та його параметрів -->
+    <div class="card shadow-sm p-4 mb-4">
+        <form method="post" th:action="@{/queries}">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-6">
+                    <label for="query" class="form-label">Запит</label>
+                    <select id="query" name="query" class="form-select">
+                        <option th:each="entry : ${queryTitles}" th:value="${entry.key}" th:text="${entry.value}"
+                                th:selected="${entry.key == q}"></option>
+                    </select>
+                </div>
+
+                <!-- атрибут data-q містить номери запитів, для яких потрібне поле -->
+                <div class="col-lg-4 param" data-q="1">
+                    <label for="groupId" class="form-label">Група</label>
+                    <select id="groupId" name="groupId" class="form-select" required>
+                        <option th:each="g : ${allGroups}" th:value="${g.groupId}" th:text="${g.name}"
+                                th:selected="${g.groupId == groupId}"></option>
+                    </select>
+                </div>
+                <div class="col-lg-4 param" data-q="2">
+                    <label for="teacherId" class="form-label">Викладач</label>
+                    <select id="teacherId" name="teacherId" class="form-select" required>
+                        <option th:each="t : ${allTeachers}" th:value="${t.teacherId}" th:text="${t.fullName}"
+                                th:selected="${t.teacherId == teacherId}"></option>
+                    </select>
+                </div>
+                <div class="col-lg-4 param" data-q="4">
+                    <label for="lastNamePart" class="form-label">Частина прізвища</label>
+                    <input type="text" id="lastNamePart" name="lastNamePart" class="form-control" required maxlength="100"
+                           placeholder="ко" th:value="${lastNamePart}">
+                </div>
+                <div class="col-lg-4 param" data-q="6">
+                    <label for="year" class="form-label">Рік вступу</label>
+                    <input type="number" id="year" name="year" class="form-control" required min="2000" max="2100"
+                           placeholder="2022" th:value="${year}">
+                </div>
+                <div class="col-lg-4" id="noParams">
+                    <p class="text-muted small mb-2">Цей запит виконується без параметрів.</p>
+                </div>
+
+                <div class="col-lg-2">
+                    <button type="submit" class="btn btn-brand w-100">Виконати</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Результат виконання запиту -->
+    <th:block th:if="${result != null}">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h2 class="h6 mb-0" th:text="${result.title}"></h2>
+                <span class="badge badge-open" th:text="'Знайдено записів: ' + ${#lists.size(result.rows)}"></span>
+            </div>
+            <div class="card-body">
+                <div class="text-muted small mb-1">JPQL-запит із репозиторію (параметри підставляються через :назва):</div>
+                <pre class="sql-text" th:text="${result.jpql}"></pre>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <!-- запити 1 і 4: студенти -->
+                    <th:block th:if="${result.type == 'students' and !#lists.isEmpty(result.rows)}">
+                        <thead class="table-light">
+                        <tr><th>ID</th><th>ПІБ</th><th>Група</th><th>Email</th><th>Квиток</th><th>Статус</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${result.rows}">
+                            <td th:text="${s.studentId}"></td>
+                            <td class="fw-semibold" th:text="${s.fullName}"></td>
+                            <td th:text="${s.group.name}"></td>
+                            <td th:text="${s.email}"></td>
+                            <td th:text="${s.studentCardNo} ?: '—'"></td>
+                            <td>
+                                <span th:if="${s.headman}" class="badge badge-open">староста</span>
+                                <span th:unless="${s.headman}" class="badge bg-secondary">студент</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </th:block>
+
+                    <!-- запит 2: групи викладача -->
+                    <th:block th:if="${result.type == 'groups' and !#lists.isEmpty(result.rows)}">
+                        <thead class="table-light">
+                        <tr><th>ID</th><th>Група</th><th>Рік вступу</th><th>Спеціальність</th><th>Кафедра</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="g : ${result.rows}">
+                            <td th:text="${g.groupId}"></td>
+                            <td class="fw-semibold" th:text="${g.name}"></td>
+                            <td th:text="${g.admissionYear}"></td>
+                            <td th:text="${g.specialtyCode} ?: '—'"></td>
+                            <td class="small" th:text="${g.departmentName} ?: '—'"></td>
+                        </tr>
+                        </tbody>
+                    </th:block>
+
+                    <!-- запити 3 і 6: статистика по групах -->
+                    <th:block th:if="${result.type == 'stats' and !#lists.isEmpty(result.rows)}">
+                        <thead class="table-light">
+                        <tr><th>Група</th><th>Рік вступу</th><th>Куратор</th><th>Студентів</th><th>Староста</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="st : ${result.rows}">
+                            <td class="fw-semibold" th:text="${st.groupName}"></td>
+                            <td th:text="${st.admissionYear}"></td>
+                            <td th:text="${st.curator}"></td>
+                            <td th:text="${st.studentsCount}"></td>
+                            <td>
+                                <span th:if="${st.headman != null}" th:text="${st.headman}"></span>
+                                <span th:if="${st.headman == null}" class="badge badge-pending">не обрано</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </th:block>
+
+                    <!-- запит 5: викладачі без груп -->
+                    <th:block th:if="${result.type == 'teachers' and !#lists.isEmpty(result.rows)}">
+                        <thead class="table-light">
+                        <tr><th>ID</th><th>ПІБ</th><th>Email</th><th>Посада</th><th>Ступінь</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="t : ${result.rows}">
+                            <td th:text="${t.teacherId}"></td>
+                            <td class="fw-semibold" th:text="${t.fullName}"></td>
+                            <td th:text="${t.email}"></td>
+                            <td th:text="${t.academicTitle} ?: '—'"></td>
+                            <td th:text="${t.degree} ?: '—'"></td>
+                        </tr>
+                        </tbody>
+                    </th:block>
+
+                    <tbody th:if="${#lists.isEmpty(result.rows)}">
+                    <tr><td class="text-muted">За цим запитом записів не знайдено</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/queries.js}"></script>
+</body>
+</html>

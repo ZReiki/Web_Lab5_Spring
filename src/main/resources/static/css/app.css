@@ -1,0 +1,106 @@
+:root {
+    --brand-primary: #0F2C59;
+    --brand-secondary: #475569;
+    --surface-bg: #F4F6F9;
+    --surface-card: #FFFFFF;
+    --status-success: #15803D;
+    --status-warning: #B45309;
+    --status-danger: #B91C1C;
+    --status-info: #0369A1;
+}
+
+html, body {
+    min-width: 360px;
+    background-color: var(--surface-bg);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #1E293B;
+}
+
+.navbar-brand-custom {
+    background-color: var(--brand-primary);
+}
+
+.btn-brand {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+}
+
+.btn-brand:hover, .btn-brand:focus {
+    background-color: #091C3A;
+    border-color: #091C3A;
+    color: #FFFFFF;
+}
+
+.card {
+    background-color: var(--surface-card);
+    border: 1px solid #E2E8F0;
+    border-radius: 0.5rem;
+}
+
+.badge-accepted { background-color: var(--status-success); color: #FFFFFF; }
+.badge-pending  { background-color: var(--status-warning); color: #FFFFFF; }
+.badge-rejected { background-color: var(--status-danger); color: #FFFFFF; }
+.badge-open     { background-color: var(--status-info); color: #FFFFFF; }
+
+@media (max-width: 575.98px) {
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+    .page-title {
+        font-size: 1.25rem;
+    }
+}
+
+/* доповнення для лабораторної: активний пункт меню, картки на головній, текст SQL-запиту */
+.navbar-brand-custom .nav-link.active {
+    color: #FFFFFF;
+    font-weight: 600;
+    border-bottom: 2px solid #FFFFFF;
+}
+
+.page-title {
+    color: var(--brand-primary);
+    font-weight: 600;
+}
+
+.stat-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-decoration: none;
+    color: inherit;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(15, 44, 89, 0.12) !important;
+    color: inherit;
+}
+
+.stat-number {
+    font-size: 2.25rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+    line-height: 1.1;
+}
+
+.sql-text {
+    background-color: #0F172A;
+    color: #E2E8F0;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+}
+
+.form-card-edit {
+    border-left: 4px solid var(--status-warning);
+}
+
+/* лабораторна №5: червона рамка для випадного списку з помилкою валідації */
+.form-select.is-invalid ~ .invalid-feedback {
+    display: block;
+}
